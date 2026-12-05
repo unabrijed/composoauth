@@ -18,4 +18,4 @@ The original hero-only review in `docs/hero-design-review.md` is historical. The
 
 ## Review discipline
 
-Implementation does not establish deployment or visual approval. Builds and unit tests pass; browser validation is blocked by local-server permission errors in this session. Review desktop/mobile layout, keyboard-open behavior, reduced motion, 200% zoom, and the first transition into chat in a permitted browser. Keep the composer immediately usable, distinguish saved progress from live research, and never treat a checklist tick as provider approval.
+Implementation does not establish deployment or visual approval. Builds and unit tests pass. GitHub CI passed 32 desktop/mobile browser cases; 4 live-flow cases skipped without generation credentials. Local browser execution remains blocked by server permissions. Review rendered layout and physical-device keyboard behavior separately; automated checks are not visual approval. Keep the composer responsive once history restoration completes, distinguish saved progress from live research, and never treat a checklist tick as provider approval. See `docs/validation.md` for the CI evidence.

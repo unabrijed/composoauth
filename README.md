@@ -101,7 +101,7 @@ yarn build --webpack
 yarn test:browser
 ```
 
-Unit/integration tests exercise real reservation SQL in embedded Postgres, retry isolation across chats, evidence checks, focused research, saved-demo transitions, and zero-network demo boundaries. Playwright covers the actual live interface with intercepted responses and the public demo with application APIs blocked. The live fixture test skips when generation is disabled; demo tests require no keys. Browser assertions have not passed in this restricted session.
+Unit/integration tests exercise real reservation SQL in embedded Postgres, retry isolation across chats, evidence checks, focused research, saved-demo transitions, and zero-network demo boundaries. Playwright covers the actual live interface with intercepted responses and the public demo with application APIs blocked. Live fixtures skip when generation is disabled; demo tests require no keys. [GitHub CI](https://github.com/unabrijed/composoauth/actions/runs/47558179161) passed 74 unit/integration tests, 4 release-policy tests, type-checking, the production build, and 32 browser cases; 4 live-flow cases were skipped. Local browser execution remains restricted. See [validation](docs/validation.md).
 
 Playwright uses installed Chrome by default. To use its Chromium, install it with `yarn playwright install chromium` and set `PLAYWRIGHT_BROWSER=chromium`. `PLAYWRIGHT_BASE_URL` targets an already-running server; otherwise the suite starts the built app. The existing GitHub workflow can run these checks in CI.
 
