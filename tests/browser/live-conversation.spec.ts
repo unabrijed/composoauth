@@ -65,7 +65,10 @@ test("keyboard controls, short viewport and 200 percent CSS zoom remain usable",
   await page.setViewportSize({width:640,height:540});
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
-  await page.getByRole("button",{name:"Demo",exact:true}).focus();
+  const demoButton=page.getByRole("button",{name:"Demo",exact:true});
+  await expect(demoButton).toBeEnabled();
+  await demoButton.focus();
+  await expect(demoButton).toBeFocused();
   await page.keyboard.press("Enter");
   await page.getByRole("button",{name:/^Gmail /}).focus();await page.keyboard.press("Enter");
   await page.getByRole("button",{name:"Confirm app"}).focus();await page.keyboard.press("Enter");
