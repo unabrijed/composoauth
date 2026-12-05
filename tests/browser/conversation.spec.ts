@@ -46,7 +46,7 @@ for (const scenario of demoScenarios) {
     await page.getByRole("button",{name:"Restart example",exact:true}).click();
     await expect(page.getByRole("heading",{name:"Is this the app you mean?"})).toBeVisible();
     await page.getByRole("button",{name:"Chat history",exact:true}).click();
-    await expect(page.getByRole("dialog").getByRole("button",{name:new RegExp(`${scenario.provider.name} · saved example`)})).toHaveCount(2);
+    await expect(page.getByRole("dialog").getByRole("button",{name:new RegExp(`^${scenario.provider.name} · saved example`)})).toHaveCount(2);
     expect(apiRequests).toEqual([]);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   });
@@ -81,7 +81,7 @@ test("live draft stays separate when entering demo, refreshing and using history
   await page.getByRole("button",{name:"Exit demo"}).click();
   await expect(page.getByRole("textbox",{name:"Message Launchpad"})).toHaveValue("Linear for my team — keep this live draft");
   await page.getByRole("button",{name:"Chat history"}).click();
-  await page.getByRole("dialog").getByRole("button",{name:/Slack · saved example/}).first().click();
+  await page.getByRole("dialog").getByRole("button",{name:/^Slack · saved example/}).first().click();
   await expect(page.getByText("Saved example · no credits used",{exact:true})).toBeVisible();
   expect(apis).toEqual([]);
 });

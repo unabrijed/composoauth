@@ -102,7 +102,7 @@ test("clipboard rejection leaves a usable manual sharing fallback", async ({ pag
   });
   await page.goto("/guides/github");
   await page.getByRole("button", { name: "Share guide" }).click();
-  await expect(page.getByRole("status")).toContainText("permanent guide link");
+  await expect(page.getByRole("status").filter({ hasText: "permanent guide link" })).toBeVisible();
 });
 
 test("method and validation disclose the actual testing limits", async ({ page, request }) => {
