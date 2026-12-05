@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+
+test("saved discovery → confirmation → scenario → guide survives fresh reads without another reservation", async () => {
+  const previousCwd = process.cwd(); const previousEnv = { ...process.env };
+  const directory = await mkdtemp(join(tmpdir(), "oauth-scenario-test-"));
+  try {
+    process.chdir(directory); Object.assign(process.env, { MOCK_RESEARCH: "true", NODE_ENV: "development" }); delete process.env.VERCEL;
+    const preparations = await import("../src/lib/preparation-store");
+    const { executePreparation } = await import("../src/lib/preparation");
+    const { basicContext, freezeScenario, runInputForScenario, ProviderContextSchema } = await import("../src/lib/context");
+    const { reserveRun, getRun, updateRun } = await import("../src/lib/store");
+    const { executeResearch } = await import("../src/lib/research");
+    const { isGuideV2 } = await import("../src/lib/guide-schema");
+    const discoveryKey = randomUUID();
+    const { job: discovery } = await preparations.reservePreparation("discovery", { query: "Unfamiliar synthetic provider" }, discoveryKey, "test-ip");
+    await executePreparation(discovery);
+    const found = await preparations.getPreparation(discovery.id);
+    assert.ok(found?.result && "candidates" in found.result);
+    const candidate = found.result.candidates[0];
+    const duplicate = await preparations.reservePreparation("discovery", { query: "Unfamiliar synthetic provider" }, discoveryKey, "test-ip");
+    assert.equal(duplicate.job.id, discovery.id); assert.equal(duplicate.reused, true);
+    const { job: context } = await preparations.reservePreparation("context", { discoveryId: discovery.id, candidateId: candidate.id, provider: candidate }, randomUUID(), "test-ip", basicContext(candidate, "Fallback"));
+    await executePreparation(context);
+    const prepared = await preparations.getPreparation(context.id);
+    const profile = ProviderContextSchema.parse(prepared?.result);
+    const scenario = freezeScenario(context.id, profile, { actions: ["read"], audience: "external", task: "Summarize records", answers: [{ questionId: "distribution", optionId: "private" }] });
+    const input = runInputForScenario(scenario, randomUUID());
+    const { run } = await reserveRun(input, "test-ip");
+    await executeResearch(run);
+    const finished = await getRun(run.id);
+    assert.equal(finished?.guide?.reviewStatus, "demo");
+    assert.ok(finished?.guide && isGuideV2(finished.guide));
+    assert.equal(finished.guide.scenarioSnapshot.profile.provider.website, candidate.website);
+    assert.equal(finished.guide.gates.find((gate) => gate.id === "listing")?.applicability, "not_required");
+    assert.equal((await reserveRun(input, "test-ip")).run.id, run.id);
+    await updateRun(run.id, { status: "failed", error: "Late write" });
+    assert.deepEqual((await getRun(run.id))?.guide, finished.guide);
+    const other = freezeScenario(context.id, profile, { ...scenario.selection, answers: [{ questionId: "distribution", optionId: "public" }] });
+    const next = await reserveRun(runInputForScenario(other, randomUUID()), "test-ip");
+    assert.notEqual(next.run.id, run.id);
+    await executeResearch(next.run);
+    const changed = (await getRun(next.run.id))?.guide;
+    assert.ok(changed && isGuideV2(changed));
+    assert.equal(changed.gates.find((gate) => gate.id === "listing")?.applicability, "required");
+  } finally { process.chdir(previousCwd); process.env = previousEnv; await rm(directory, { recursive: true, force: true }); }
+});
