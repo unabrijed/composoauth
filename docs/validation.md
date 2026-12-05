@@ -2,7 +2,13 @@
 
 Checked on **2026-12-05**. This is a source audit performed by a development-time research agent, using public provider documentation and read-only visits to registration entry points. It is not a human review, a measurement of the live generator's accuracy, or a completed OAuth integration test.
 
-## Latest UI refinement (2026-12-05)
+## GitHub CI verification (2026-12-06 local time)
+
+[Application checks run 3](https://github.com/unabrijed/composoauth/actions/runs/47558179161) passed on commit `e68e93bb945731771266ece9aed56fc81f15ea9a` (December 5 UTC). Type-checking, all 74 unit/integration tests, all 4 release-policy tests, and `yarn build` passed. Chromium browser tests passed **32 desktop/mobile cases**; **4 live-flow cases were skipped** because generation was not configured. Saved-demo tests blocked application API requests and verified that none were made. No paid model calls were used.
+
+The first CI run caught two overly broad test selectors (history deletion buttons and a separate route status announcement also matched), plus a real startup race that could discard typing before history restoration. The composer and starter prompts now wait for restoration, and the tests target the intended controls. The corrected run passed the draft-preservation case on desktop and mobile. These checks do not establish live provider-research accuracy, physical-device keyboard behavior, or a successful Vercel deployment.
+
+## UI refinement and local checks (2026-12-05)
 
 The live experience now uses one bottom composer, persistent answer records, and a numbered guide with expandable steps and contextual requirements. The saved demo uses the same presentation; restart and direct-guide shortcuts preserve previous conversations. See [UI refinement](ui-refinement.md) for the implementation decisions.
 
@@ -10,7 +16,7 @@ The live experience now uses one bottom composer, persistent answer records, and
 - `yarn typecheck`: passed (exit 0).
 - `yarn build --webpack`: passed (exit 0); compiled in 1823ms and generated all 10 static pages reported by Next.
 - `yarn test:browser --list`: **36 cases**, across desktop and mobile. These include intercepted live-flow requests and zero-API demo assertions.
-- `yarn test:browser --project=desktop --workers=1` stopped before assertions because the local server could not bind `127.0.0.1:3000` (`listen EPERM`). A separate start on port 3100 failed with the same permission error. Browser layout, screenshots, physical keyboard behavior and rendered interaction quality remain unverified.
+- `yarn test:browser --project=desktop --workers=1` stopped before assertions because the local server could not bind `127.0.0.1:3000` (`listen EPERM`). A separate start on port 3100 failed with the same permission error. The later CI run above exercised browser interactions; visual approval, screenshots and physical-device keyboard behavior remain unverified.
 - One redirected test invocation was blocked before tests by the tsx IPC pipe (`listen EPERM`); rerunning the normal `yarn test` command passed all 74 tests.
 - No new live application-model calls, database migrations, deployment, or credential changes were made for this UI pass.
 
