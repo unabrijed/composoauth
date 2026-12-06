@@ -1,0 +1,11 @@
+.progress{display:flex;width:100%;align-items:center;gap:12px;min-height:26px;color:#365f95;font-size:14px;font-weight:500;line-height:1.6}
+.glyph{display:inline-grid;grid-template-columns:repeat(3,3px);gap:3px;width:15px;height:15px;flex-shrink:0;color:inherit}
+.glyph i{width:3px;height:3px;border-radius:1px;background:currentColor;animation:activity 1.8s ease-in-out infinite;animation-play-state:var(--motion-state,running)}
+.shimmer{color:#365f95;background:linear-gradient(105deg,#365f95 35%,#8aa6ce 48%,#365f95 61%);background-size:240% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2.4s linear infinite;animation-play-state:var(--motion-state,running)}
+.timer{margin-left:auto;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;color:#65768e;white-space:nowrap}
+.progress[data-paused=true] .shimmer{-webkit-text-fill-color:currentColor;animation:none;background:none}
+.glyph[data-paused=true] i{animation:none;opacity:.5}
+@keyframes activity{0%,70%,100%{opacity:.3;transform:scale(.8)}35%{opacity:1;transform:scale(1)}}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){.glyph i,.shimmer{animation:none}.shimmer{background:none;-webkit-text-fill-color:currentColor}}
+@media(forced-colors:active){.shimmer{background:none;-webkit-text-fill-color:currentColor}.glyph i{background:CanvasText}}
