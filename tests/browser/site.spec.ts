@@ -40,7 +40,7 @@ test("app confirmation precedes questions and changing audience clears dependent
   await page.getByRole("button",{name:"Use description",exact:true}).click();
   await page.getByRole("button",{name:"Just me",exact:true}).click();
   await page.getByRole("button",{name:"Research this setup"}).click();
-  await expect(page.getByRole("alert")).toContainText("Synthetic saved submission");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Synthetic saved submission");
   expect(submission?.contextId).toBe(contextId); expect(submission?.audience).toBe("personal"); expect(submission?.answers).toEqual([]);
   expect(submission?.provider).toBeUndefined();
 });
