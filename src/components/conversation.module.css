@@ -30,3 +30,9 @@
 
 @media(prefers-reduced-motion:reduce){.shell *,.shell *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ribbonShift{transform:none!important}}
 :global(html[data-input="keyboard"]) .shell button,:global(html[data-input="keyboard"]) .shell .hero{transition:none;animation:none}
+
+/* Completed prompts remain part of the conversation, above their answers. */
+.pastQuestion{padding:20px 22px;border:1px solid #dce0e8;border-radius:16px;background:#ffffffed;max-width:740px}
+.pastQuestion>strong{font-size:18px;font-weight:550;letter-spacing:-.025em;color:var(--ink)}
+.pastQuestion>p,.pastProvider p{font-size:14px;line-height:1.65;color:var(--muted);margin-top:8px}
+.pastProvider{display:flex;align-items:center;gap:14px;margin-top:16px;border-top:1px solid #e1e6ef;padding-top:16px}.pastProvider>div{flex:1;min-width:0}.pastProvider strong{font-size:15px}.pastProvider a{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--blue);margin-top:3px}.pastProvider>svg{color:var(--blue);flex-shrink:0}
