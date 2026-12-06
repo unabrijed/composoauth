@@ -26,9 +26,7 @@ function resizeComposerField(element: HTMLTextAreaElement | null) {
 }
 function focusComposer() { requestAnimationFrame(() => document.getElementById("conversation-message")?.focus({ preventScroll:true })); }
 function AmbientLight({ ribbon }: { ribbon: React.RefObject<HTMLDivElement | null> }) {
-  return <div className={styles.ambient} aria-hidden="true"><div className={styles.halo} /><div ref={ribbon} className={styles.ribbonShift}>
-    <svg className={styles.ribbons} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ribbon-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b8d9ff" stopOpacity="0" /><stop offset=".45" stopColor="#77b7f6" stopOpacity=".42" /><stop offset="1" stopColor="#c2e7ff" stopOpacity="0" /></linearGradient></defs><path d="M-200 710 C180 110 300 1040 790 510 S1260 -50 1680 420 L1680 640 C1200 120 1120 420 790 610 S220 450 -200 900Z" fill="url(#ribbon-light)" /></svg>
-  </div></div>;
+  return <div className={styles.ambient} aria-hidden="true"><div ref={ribbon} className={styles.ribbonShift}>{["arc", "fold"].map(name => <img key={name} className={name === "arc" ? styles.glassArc : styles.glassFold} src={`/glass-${name}-1200.webp`} srcSet={`/glass-${name}-640.webp 640w, /glass-${name}-1200.webp 1200w`} sizes="(max-width:700px) 60vw, 48vw" alt="" />)}</div></div>;
 }
 
 function Choices({ flow, chat }: { flow: Flow; chat: Conversation }) {
@@ -93,7 +91,7 @@ function Transcript({ flow, chat }: { flow: Flow; chat: Conversation }) {
       </div>;
     })}
     <Choices flow={flow} chat={chat} />
-    {(flow.pending || (chat.mode === "demo" && chat.phase === "researching")) && <div className={styles.progress}><AgentProgress label={chat.mode === "demo" ? "Previewing saved research…" : flow.pending?.kind === "discovery" ? "Finding the official app…" : flow.pending?.kind === "context" ? "Finding the questions that matter…" : flow.pending?.kind === "turn" ? "Preparing a checked reply…" : "Researching your setup…"} startedAt={chat.mode === "live" ? flow.pending?.createdAt : undefined} paused={Boolean(flow.pending?.error)} /><p>{chat.mode === "demo" ? "A preview of the research flow. No sources are being fetched." : flow.pending?.stageMessage || "Your request is saved. You can return to this conversation."}</p>{chat.phase === "researching" && (chat.mode === "demo" ? <button className={styles.secondary} onClick={flow.showSavedGuide}>Show saved result now <ArrowRight size={14} /></button> : <p className={styles.progressStage}>{flow.pending?.resourceStatus === "checking" ? "Checking source support and applicability" : flow.pending?.resourceStatus === "formatting" ? "Preparing the checked guide" : flow.pending?.resourceStatus === "researching" ? "Reading provider documentation" : "Request saved · waiting for research"}</p>)}
+    {(flow.pending || (chat.mode === "demo" && chat.phase === "researching")) && <div className={styles.progress} data-active-progress><AgentProgress label={chat.mode === "demo" ? "Previewing saved research…" : flow.pending?.kind === "discovery" ? "Finding the official app…" : flow.pending?.kind === "context" ? "Finding the questions that matter…" : flow.pending?.kind === "turn" ? "Preparing a checked reply…" : "Researching your setup…"} startedAt={chat.mode === "live" ? flow.pending?.createdAt : undefined} paused={Boolean(flow.pending?.error)} /><p>{chat.mode === "demo" ? "A preview of the research flow. No sources are being fetched." : flow.pending?.stageMessage || "Your request is saved. You can return to this conversation."}</p>{chat.phase === "researching" && (chat.mode === "demo" ? <button className={styles.secondary} onClick={flow.showSavedGuide}>Show saved result now <ArrowRight size={14} /></button> : <p className={styles.progressStage}>{flow.pending?.resourceStatus === "checking" ? "Checking source support and applicability" : flow.pending?.resourceStatus === "formatting" ? "Preparing the checked guide" : flow.pending?.resourceStatus === "researching" ? "Reading provider documentation" : "Request saved · waiting for research"}</p>)}
       {flow.pending?.error && <div className={styles.error} role="alert"><p>{flow.pending.error}</p><button className={styles.secondary} onClick={() => flow.reconnect(flow.pending!.id)}>Reconnect <RotateCcw size={14} /></button></div>}
       {flow.pending && !flow.pending.resourceId && !flow.pending.error && <button className={styles.textButton} onClick={() => flow.reconnect(flow.pending!.id)}>Reconnect if interrupted</button>}
     </div>}
@@ -110,9 +108,24 @@ export function ConversationWorkspace({ available, reason, initial }: { availabl
   const ribbon = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null), composer = useRef<HTMLDivElement>(null), textarea = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), historyTrigger = useRef<HTMLButtonElement>(null);
   const nearBottom = useRef(true);
+  const dockStart = useRef<DOMRect | null>(null);
+  const dockAnimation = useRef<Animation | null>(null);
+  const landing = !chat || (!chat.messages.length && chat.phase === "entry");
+  useLayoutEffect(() => {
+    const from = dockStart.current; dockStart.current = null;
+    dockAnimation.current?.cancel();
+    if (!landing && from && composer.current && !reduced.current && document.documentElement.dataset.input !== "keyboard" && matchMedia("(pointer:fine)").matches) {
+      const to = composer.current.getBoundingClientRect();
+      dockAnimation.current = composer.current.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},{transform:"translate(0,0)"}],{duration:380,easing:"cubic-bezier(.16,1,.3,1)"});
+    }
+    return () => dockAnimation.current?.cancel();
+  }, [landing]);
   const activeQuestionId = chat ? nextQuestion(chat)?.id : undefined;
   const reduced = useRef(false);
   const previousCount = useRef(0);
+  const followNext = useRef(false);
+  const previousView = useRef("");
+  const scrollChat = useRef("");
   useLayoutEffect(() => {
     resizeComposerField(textarea.current);
   }, [chat?.draft]);
@@ -131,16 +144,24 @@ export function ConversationWorkspace({ available, reason, initial }: { availabl
     return () => { media.removeEventListener("change",motion); window.visualViewport?.removeEventListener("resize",viewport); window.visualViewport?.removeEventListener("scroll",viewport); window.removeEventListener("scroll",scroll); document.removeEventListener("visibilitychange",visibility); };
   }, []);
   useEffect(() => {
-    const count = chat?.messages.length || 0;
-    if (count > previousCount.current && previousCount.current > 0) {
-      if (nearBottom.current) {
-        const latest = chat?.messages.at(-1);
-        const target = latest?.guide ? document.querySelector(`[data-message-id="${latest.id}"]`) : end.current;
-        target?.scrollIntoView({ behavior: reduced.current || document.documentElement.dataset.input === "keyboard" ? "instant" : "smooth", block: latest?.guide ? "start" : "end" });
-      } else setNewResponse(true);
-    }
-    previousCount.current = count;
-  }, [chat?.messages.length]);
+    const view = `${chat?.phase}:${activeQuestionId}:${chat?.messages.length}:${flow.pending?.id || ""}`;
+    if (scrollChat.current !== chat?.id) { scrollChat.current = chat?.id || ""; previousView.current = view; followNext.current = false; return; }
+    if (previousView.current === view) return;
+    previousView.current = view;
+    if (!followNext.current && !nearBottom.current) { setNewResponse(true); return; }
+    followNext.current = false;
+    let frame2 = 0;
+    const frame = requestAnimationFrame(() => { frame2 = requestAnimationFrame(() => {
+      const latest = chat?.messages.at(-1);
+      const target = document.querySelector<HTMLElement>('section[aria-label="Current setup question"]') || document.querySelector<HTMLElement>('[data-active-progress]') || (latest ? document.querySelector<HTMLElement>(`[data-message-id="${latest.id}"]`) : null);
+      if (target) {
+        const header = document.querySelector('header')?.getBoundingClientRect().height || 76;
+        window.scrollTo({ top: Math.max(0,window.scrollY + target.getBoundingClientRect().top - header - 20), behavior: reduced.current || document.documentElement.dataset.input === "keyboard" ? "instant" : "smooth" });
+      }
+      setNewResponse(false);
+    }); });
+    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(frame2); };
+  }, [chat?.phase, activeQuestionId, chat?.messages.length, flow.pending?.id, chat?.id]);
   useEffect(() => { previousCount.current = chat?.messages.length || 0; setNewResponse(false); requestAnimationFrame(() => window.scrollTo({ top: chat?.scrollY || 0, behavior: "instant" })); }, [chat?.id]);
   useEffect(() => {
     if (flow.pending || chat?.draft || !nearBottom.current || document.activeElement === textarea.current || !matchMedia("(pointer: fine)").matches) return;
@@ -164,14 +185,14 @@ export function ConversationWorkspace({ available, reason, initial }: { availabl
   const canSend = Boolean(chat?.draft.trim() || (taskInput && chat?.selection.actions.length));
   const placeholder = demo ? chat?.phase === "complete" ? "Ask one of the saved follow-up questions…" : "Explore the saved choices above…" : !chat || chat.phase === "entry" ? "Which app, and what should your agent do?" : chat.phase === "confirm" ? "Different app? Try its name or website…" : taskInput ? "Describe what your agent should do…" : chat.phase === "complete" ? "Ask about a step, a requirement, or a blocker…" : chat.composerMode === "question" && chat.phase === "task" ? "Ask about this setup step…" : "Answer here, or ask about the choices above…";
   function switchChat(id: string) { if (chat) flow.update(chat.id,(c) => ({ ...c, scrollY: window.scrollY })); flow.activate(id); setHistoryOpen(false); }
-  function send(event?: React.FormEvent) { event?.preventDefault(); if (!disabled && canSend) { nearBottom.current = true; void flow.send(); } }
+  function send(event?: React.FormEvent) { event?.preventDefault(); if (!disabled && canSend) { nearBottom.current = true; followNext.current = true; if (isEmpty) dockStart.current = composer.current?.getBoundingClientRect() || null; void flow.send(); } }
 
-  return <div className={`${styles.shell} ${!isEmpty ? styles.started : ""} ${chat?.draft ? styles.typing : ""}`} ref={shell} onPointerMove={(event) => { if (isEmpty && !chat?.draft && !reduced.current && event.pointerType === "mouse" && ribbon.current) ribbon.current.style.transform = `translate3d(${(event.clientX / innerWidth - .5) * 12}px,${(event.clientY / innerHeight - .5) * 8}px,0)`; }}>
+  return <div className={`${styles.shell} ${!isEmpty ? styles.started : ""} ${chat?.draft ? styles.typing : ""} ${!flow.ready ? styles.restoring : ""}`} ref={shell} onClickCapture={(event) => { if ((event.target as HTMLElement).closest('section[aria-label="Current setup question"] button, [data-demo-picker] button')) followNext.current = true; }} onPointerMove={(event) => { if (isEmpty && !chat?.draft && !reduced.current && event.pointerType === "mouse" && ribbon.current) ribbon.current.style.transform = `translate3d(${(event.clientX / innerWidth - .5) * 12}px,${(event.clientY / innerHeight - .5) * 8}px,0)`; }}>
     <AmbientLight ribbon={ribbon} />
-    <header className={styles.header}><Link href="/" className={styles.wordmark} aria-label="composioauth home"><span><BrandMark size={25} /></span><BrandName /></Link><nav aria-label="Conversation navigation"><button ref={historyTrigger} className={styles.iconButton} onClick={() => setHistoryOpen(true)} disabled={!flow.ready} aria-label="Chat history" title="Chat history"><History size={19} /></button><button className={styles.iconButton} onClick={() => flow.newChat(chat?.mode || "live")} disabled={!flow.ready} aria-label="New chat" title="New chat"><Plus size={21} /></button>{demo ? <button className={styles.demoButton} onClick={flow.exitDemo}>Exit demo <X size={14} /></button> : <button className={styles.demoButton} onClick={() => flow.demo()} disabled={!flow.ready}><Play size={13} fill="currentColor" />Demo</button>}</nav></header>
+    <header className={styles.header}><Link href="/" className={styles.wordmark} aria-label="composioauth home"><span><BrandMark size={25} /></span><BrandName /></Link><nav aria-label="Conversation navigation"><Link className={styles.navLink} href="/guides">Guide library</Link><Link className={styles.navLink} href="/method">Method</Link><button ref={historyTrigger} className={styles.iconButton} onClick={() => setHistoryOpen(true)} disabled={!flow.ready} aria-label="Chat history" title="Chat history"><History size={19} /></button><button className={styles.iconButton} onClick={() => flow.newChat(chat?.mode || "live")} disabled={!flow.ready} aria-label="New chat" title="New chat"><Plus size={21} /></button>{demo ? <button className={styles.demoButton} onClick={flow.exitDemo}>Exit demo <X size={14} /></button> : <button className={styles.demoButton} onClick={() => flow.demo()} disabled={!flow.ready}><Play size={13} fill="currentColor" />Demo</button>}</nav></header>
     <main id="main" className={styles.main}>
       {isEmpty ? <section className={styles.hero}><div className={styles.eyebrow}><span />{demo ? "TAKE A LOOK AROUND" : "THE WORK BEFORE “CONNECT”"}</div><h1>{demo ? <>A little preview.<br /><span>A clearer path.</span></> : <>Know what it takes<br /><span>to connect.</span></>}</h1><p>{demo ? "Walk through a saved example, from the first question to a guide you can use. No API credits needed." : "Tell us the app and what your agent should do. Get a clear path through OAuth setup, approvals, and launch."}</p>
-        {demo ? <div className={styles.demoPicker}>{demoScenarios.map((s) => <button key={s.id} onClick={() => flow.update(chat!.id,(c) => demoTransport.select(c,s.id))}><ProviderIcon provider={s.provider.name} /><span><strong>{s.provider.name}</strong><small>{s.label}</small></span><ArrowUpRight size={17} /></button>)}</div> : <div className={styles.heroDetail}><span /><span>Start with a name, a website, or an idea.</span><span /></div>}
+        {demo ? <div className={styles.demoPicker} data-demo-picker>{demoScenarios.map((s) => <button key={s.id} onClick={() => flow.update(chat!.id,(c) => demoTransport.select(c,s.id))}><ProviderIcon provider={s.provider.name} /><span><strong>{s.provider.name}</strong><small>{s.label}</small></span><ArrowUpRight size={17} /></button>)}</div> : <div className={styles.heroDetail}><span /><span>Start with a name, a website, or an idea.</span><span /></div>}
       </section> : <div className={styles.conversation}>
         {demo && <div className={styles.demoToolbar}><span><span className={styles.demoDot} />Saved example · no credits used</span><div>{chat?.phase !== "complete" && <button onClick={flow.openSavedGuide}>Open saved guide <ArrowUpRight size={14} /></button>}<button onClick={flow.restartDemo} title="Restart example" aria-label="Restart example"><RotateCcw size={15} /></button><button onClick={() => flow.demo()} title="Choose another example" aria-label="Choose another example"><Plus size={17} /></button></div></div>}
         {chat && <><SetupPosition chat={chat} /><Transcript flow={flow} chat={chat} /></>}
