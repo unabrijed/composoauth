@@ -7,6 +7,7 @@ import { TurnResultSchema } from "./conversation-schema";
 export const PhaseSchema = z.enum(["entry", "confirm", "task", "audience", "questions", "review", "researching", "complete"]);
 export type Phase = z.infer<typeof PhaseSchema>;
 export const MessageSchema = z.object({ id: z.string(), role: z.enum(["user", "assistant"]), text: z.string(),
+  setupPrompt: z.object({ title: z.string(), description: z.string(), provider: ProviderSchema.optional() }).optional(),
   receipt: z.object({ title: z.string(), fields: z.array(z.object({ label: z.string(), value: z.string() })), saved: z.boolean().optional() }).optional(),
   proposalBase: z.object({ contextId: z.string().nullable(), website: z.string(), selection: AnswersSchema }).optional(),
   guide: z.union([GuideV2Schema, GuideSchema]).optional(), result: TurnResultSchema.optional(), guideId: z.string().optional(), applied: z.boolean().optional() });

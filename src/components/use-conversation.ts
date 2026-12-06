@@ -1,4 +1,5 @@
 "use client";
+import { retainSetupPrompt } from "@/lib/conversation-prompts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { freezeScenario } from "@/lib/context";
 import { type Audience } from "@/lib/schema";
@@ -29,7 +30,7 @@ export function useConversation(initial: Initial) {
   }, []);
   const update = useCallback((id: string, change: (chat: Conversation) => Conversation) => {
     const previous = records.current.get(id); if (!previous) return;
-    const next = { ...change(previous), updatedAt: new Date().toISOString() };
+    const next = { ...retainSetupPrompt(previous, change(previous)), updatedAt: new Date().toISOString() };
     records.current.set(id, next); publish(); void persist(next); return next;
   }, [persist, publish]);
   const activate = useCallback((id: string) => {
