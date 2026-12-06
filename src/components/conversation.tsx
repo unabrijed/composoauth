@@ -59,6 +59,16 @@ function Choices({ flow, chat }: { flow: Flow; chat: Conversation }) {
   </section>;
 }
 
+function SetupPosition({ chat }: { chat: Conversation }) {
+  const current = ["entry", "confirm"].includes(chat.phase) ? 0 : ["researching", "complete"].includes(chat.phase) ? 2 : 1;
+  return <div className={styles.setupPosition}>
+    <span className={styles.setupName}>{chat.profile?.provider.name || "Your integration"}</span>
+    <ol aria-label="Setup progress">{["App", "Setup", "Guide"].map((label, index) => <li key={label} aria-current={index === current ? "step" : undefined} data-complete={index < current || chat.phase === "complete"}>
+      <span>{index < current || chat.phase === "complete" ? <Check size={11} /> : index + 1}</span>{label}
+    </li>)}</ol>
+  </div>;
+}
+
 function Transcript({ flow, chat }: { flow: Flow; chat: Conversation }) {
   const finished = chat.phase === "complete";
   const messages = chat.messages;
@@ -164,7 +174,7 @@ export function ConversationWorkspace({ available, reason, initial }: { availabl
         {demo ? <div className={styles.demoPicker}>{demoScenarios.map((s) => <button key={s.id} onClick={() => flow.update(chat!.id,(c) => demoTransport.select(c,s.id))}><ProviderIcon provider={s.provider.name} /><span><strong>{s.provider.name}</strong><small>{s.label}</small></span><ArrowUpRight size={17} /></button>)}</div> : <div className={styles.heroDetail}><span /><span>Start with a name, a website, or an idea.</span><span /></div>}
       </section> : <div className={styles.conversation}>
         {demo && <div className={styles.demoToolbar}><span><span className={styles.demoDot} />Saved example · no credits used</span><div>{chat?.phase !== "complete" && <button onClick={flow.openSavedGuide}>Open saved guide <ArrowUpRight size={14} /></button>}<button onClick={flow.restartDemo} title="Restart example" aria-label="Restart example"><RotateCcw size={15} /></button><button onClick={() => flow.demo()} title="Choose another example" aria-label="Choose another example"><Plus size={17} /></button></div></div>}
-        {chat && <Transcript flow={flow} chat={chat} />}
+        {chat && <><SetupPosition chat={chat} /><Transcript flow={flow} chat={chat} /></>}
         <div ref={end} className={styles.scrollEnd} />
       </div>}
       <div className={styles.srOnly} role="status" aria-live="polite">{flow.pending ? "Working on your request." : chat?.phase === "complete" ? "Your guide and follow-up chat are ready." : chat ? `Setup stage: ${chat.phase}.` : "Loading conversation."}</div>
