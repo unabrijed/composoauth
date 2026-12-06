@@ -25,6 +25,7 @@
 .setupPosition li[data-complete=true]>span{background:#edf5f3;border-color:#ccdfd7;color:#447564}
 .options button:has(>svg:last-child){justify-content:space-between;flex:1 1 190px}
 .composer:has(textarea:disabled){opacity:.7}
+.historyRow>button:first-child[aria-current=true]{color:var(--blue)}
 @media(max-width:700px){.setupPosition{gap:8px;padding-bottom:16px}.setupPosition ol{gap:10px}.setupPosition li{gap:5px;font-size:11px}.setupName{max-width:110px}.options button:has(>svg:last-child){flex-basis:100%}}
 
 @media(prefers-reduced-motion:reduce){.shell *,.shell *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ribbonShift{transform:none!important}}
