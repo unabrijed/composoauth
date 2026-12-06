@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { BookOpen, Github, Hash, Layers3, Mail, Globe2 } from "lucide-react";
+import { BookOpen, Github, Hash, Mail, Globe2 } from "lucide-react";
+
+export function BrandMark({ size = 24 }: { size?: number }) {
+  return <img src="/composioauth-mark.svg" width={size} height={size} alt="" aria-hidden="true" />;
+}
+
+export function BrandName() {
+  return <span>composio<span style={{ color: "#2455f5" }}>auth</span></span>;
+}
 
 export function ProviderIcon({ provider, large = false, icon }: { provider: string; large?: boolean; icon?: string | null }) {
   if (icon?.startsWith("data:image/png;base64,")) return <span className={`provider-icon site-icon ${large ? "large" : ""}`}><img src={icon} alt="" width={large ? 40 : 32} height={large ? 40 : 32} /></span>;
@@ -11,7 +19,7 @@ export function ProviderIcon({ provider, large = false, icon }: { provider: stri
 
 export function Header() {
   return <header className="site-header"><div className="header-inner">
-    <Link className="wordmark" href="/" aria-label="OAuth Launchpad home"><span className="brand-symbol"><Layers3 size={21} /></span><span>OAuth<span className="wordmark-light"> Launchpad</span></span></Link>
+    <Link className="wordmark" href="/" aria-label="composioauth home"><span className="brand-symbol"><BrandMark size={25} /></span><BrandName /></Link>
     <nav aria-label="Main navigation"><Link href="/guides">Guide library</Link><Link href="/method"><BookOpen size={16} /> Our method</Link></nav>
   </div></header>;
 }

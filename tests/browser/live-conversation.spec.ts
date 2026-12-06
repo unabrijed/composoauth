@@ -26,7 +26,7 @@ test("live flow uses one input, retains decisions and reconnects without a secon
     await route.fulfill({json:{id:runId,url:`/guides/${runId}`,status:"partial",guide}});
   });
   await page.goto("/");
-  const field=page.getByRole("textbox",{name:"Message Launchpad"});
+  const field=page.getByRole("textbox",{name:"Message composioauth"});
   await field.fill("github.com — keep this exact original text");
   test.skip(await page.getByRole("button",{name:"Send message"}).isDisabled(),"The local server needs generation configuration; all requests are intercepted.");
   await page.getByRole("button",{name:"Send message"}).click();
@@ -75,7 +75,7 @@ test("keyboard controls, short viewport and 200 percent CSS zoom remain usable",
   await expect(page.getByRole("heading",{name:"What should your agent do?"})).toBeVisible();
   await page.evaluate(()=>document.body.style.zoom="2");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-  const composer=await page.getByRole("textbox",{name:"Message Launchpad"}).boundingBox();
+  const composer=await page.getByRole("textbox",{name:"Message composioauth"}).boundingBox();
   expect(composer!.y).toBeGreaterThanOrEqual(0);expect(composer!.y+composer!.height).toBeLessThanOrEqual(540);
   await page.getByRole("button",{name:"Chat history"}).click();
   await expect(page.getByRole("dialog")).toBeVisible();await page.keyboard.press("Escape");

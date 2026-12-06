@@ -1,4 +1,4 @@
-# OAuth Launchpad
+# composioauth
 
 An OAuth setup research assistant for the Composio APM take-home. Describe an app and what your agent should do, confirm the setup, and get a shareable guide covering launch gates, effort, approval waits, and next steps.
 

@@ -42,7 +42,7 @@ async function boundedFetch(value: string, signal: AbortSignal, limit: number, r
   return new Promise((resolve, reject) => {
     const request = (url.protocol === "https:" ? https : http).get(url, {
       lookup: pinned, agent: false, signal,
-      headers: { "User-Agent": "OAuthLaunchpad/1.0 (public site metadata)", "Accept-Encoding": "identity", Accept: "text/html,image/png,image/jpeg,image/webp" },
+      headers: { "User-Agent": "composioauth/1.0 (public site metadata)", "Accept-Encoding": "identity", Accept: "text/html,image/png,image/jpeg,image/webp" },
     }, (response) => {
       const status = response.statusCode || 0;
       if ([301, 302, 303, 307, 308].includes(status)) {

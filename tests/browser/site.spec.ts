@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("home is a single hero with a floating composer and a separate library", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Know what it takes/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Message Launchpad" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Message composioauth" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Demo", exact: true })).toBeVisible();
   await expect(page.locator(".guide-card")).toHaveCount(0);
   await expect(page.locator(".site-footer")).toHaveCount(0);
@@ -25,7 +25,7 @@ test("app confirmation precedes questions and changing audience clears dependent
   let submission: Record<string,unknown> | undefined;
   await page.route("**/api/runs", async (route) => { submission = route.request().postDataJSON(); await route.fulfill({ status: 503, json: { error: "Synthetic saved submission; no model call." } }); });
   await page.goto("/");
-  await page.getByRole("textbox",{name:"Message Launchpad"}).fill("Example so my agent can read records");
+  await page.getByRole("textbox",{name:"Message composioauth"}).fill("Example so my agent can read records");
   test.skip(await page.getByRole("button",{name:"Send message"}).isDisabled(),"Live-flow fixture requires configured generation; public demo tests do not.");
   await page.getByRole("button",{name:"Send message"}).click();
   await expect(page.getByRole("heading",{name:"Is this the app you mean?"})).toBeVisible();

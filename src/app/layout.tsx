@@ -6,7 +6,7 @@ import "./globals.css";
 const geist = localFont({ src: "./fonts/geist-latin.woff2", variable: "--font-geist", weight: "100 900", display: "swap", fallback: ["Arial", "sans-serif"] });
 
 export const metadata: Metadata = {
-  title: { default: "OAuth Launchpad — Know what stands between you and launch", template: "%s · OAuth Launchpad" },
+  title: { default: "composioauth — Know what stands between you and launch", template: "%s · composioauth" },
   description: "Understand OAuth setup, approval requirements, launch blockers and your next step. Research-backed guides for developers and agent builders.",
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

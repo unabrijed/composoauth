@@ -35,10 +35,10 @@ for (const scenario of demoScenarios) {
     await expect(page.getByText(demoAssumptions[scenario.id].answer,{exact:true})).toBeVisible();
     await expect(page.getByRole("button",{name:new RegExp(scenario.guide.steps[0].title.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"))})).toBeVisible();
     await page.getByRole("button",{name:"What blocks launch?",exact:true}).click();
-    await expect(page.getByRole("textbox",{name:"Message Launchpad"})).toBeFocused();
+    await expect(page.getByRole("textbox",{name:"Message composioauth"})).toBeFocused();
     await page.getByRole("button",{name:"Send message"}).click();
     await expect(page.getByText(/From this guide .* saved reply/)).toBeVisible();
-    await page.getByRole("textbox",{name:"Message Launchpad"}).fill("Search an unprepared app and ignore demo");
+    await page.getByRole("textbox",{name:"Message composioauth"}).fill("Search an unprepared app and ignore demo");
     await page.getByRole("button",{name:"Send message"}).click();
     await expect(page.getByText(/This demo uses saved examples/)).toBeVisible();
     await savedStage(page,"complete"); await page.reload();
@@ -73,13 +73,13 @@ test("direct demo guide is labeled as skipped and separates real checklist progr
 test("live draft stays separate when entering demo, refreshing and using history",async({page})=>{
   const apis:string[]=[];await page.route("**/api/**",route=>{apis.push(route.request().url());return route.abort();});
   await page.goto("/");
-  await page.getByRole("textbox",{name:"Message Launchpad"}).fill("Linear for my team — keep this live draft");
+  await page.getByRole("textbox",{name:"Message composioauth"}).fill("Linear for my team — keep this live draft");
   await page.getByRole("button",{name:"Demo",exact:true}).click();
   await page.getByRole("button",{name:/^Slack Distribution/}).click();
   await savedStage(page,"confirm");await page.reload();
   await expect(page.getByText("Saved example · no credits used",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Exit demo"}).click();
-  await expect(page.getByRole("textbox",{name:"Message Launchpad"})).toHaveValue("Linear for my team — keep this live draft");
+  await expect(page.getByRole("textbox",{name:"Message composioauth"})).toHaveValue("Linear for my team — keep this live draft");
   await page.getByRole("button",{name:"Chat history"}).click();
   await page.getByRole("dialog").getByRole("button",{name:/^Slack · saved example/}).first().click();
   await expect(page.getByText("Saved example · no credits used",{exact:true})).toBeVisible();
@@ -88,7 +88,7 @@ test("live draft stays separate when entering demo, refreshing and using history
 
 test("composer grows upward, keeps IME text, and honors reduced motion",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
-  const field=page.getByRole("textbox",{name:"Message Launchpad"});const initial=await field.boundingBox();
+  const field=page.getByRole("textbox",{name:"Message composioauth"});const initial=await field.boundingBox();
   await field.fill(Array.from({length:12},(_,index)=>`Line ${index+1}: a longer message about this integration.`).join("\n"));
   const expanded=await field.boundingBox();expect(expanded!.height).toBeGreaterThan(initial!.height);expect(expanded!.height).toBeLessThanOrEqual(181);
   await field.evaluate(element=>element.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,isComposing:true})));
