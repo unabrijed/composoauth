@@ -1,0 +1,25 @@
+# composioauth
+
+> OAuth setup research assistant for the Composio APM take-home. Understand launch gates, permissions, approval waits, and next steps, with source-backed guides and an agent handoff.
+
+The saved Demo is credential-free and makes no live model calls. Live research is a separate, metered workflow. Examples are scenario-specific; inspect their checked dates, sources, and uncertainty. This app does not perform OAuth setup or obtain provider approval.
+
+## Review
+
+- [Reviewer guide](https://composoauth.vercel.app/agent-guide.md): Product overview, free demo walkthrough, architecture, limitations, and repository navigation.
+- [Application](https://composoauth.vercel.app/): Interactive workspace; select Demo for saved examples.
+- [Guide library](https://composoauth.vercel.app/guides): Three curated scenarios.
+- [GitHub example](https://composoauth.vercel.app/guides/github): User-delegated GitHub OAuth setup.
+- [Slack example](https://composoauth.vercel.app/guides/slack): Commercial customer-workspace distribution.
+- [Gmail example](https://composoauth.vercel.app/guides/gmail): External inbox-reading scenario.
+- [Method](https://composoauth.vercel.app/method): Research and evidence approach.
+- [Validation](https://composoauth.vercel.app/validation): Dated checks, evidence review, and limitations.
+
+## Source
+
+- [Repository](https://github.com/unabrijed/composoauth): Implementation, README, tests, and release documentation.
+- [Repository instructions](https://github.com/unabrijed/composoauth/blob/main/AGENTS.md): Contributor guidance.
+
+## Optional
+
+- [Sitemap](https://composoauth.vercel.app/sitemap.xml): Public review routes; excludes generated guide IDs and private API operations.
