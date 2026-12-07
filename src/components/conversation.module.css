@@ -60,3 +60,6 @@
 @keyframes glass-drift{0%{transform:translate3d(0,0,0) rotate(-1deg) scale(1)}50%{transform:translate3d(8px,-10px,0) rotate(0deg) scale(1.015)}100%{transform:translate3d(14px,-22px,0) rotate(1deg) scale(1)}}
 @media(max-width:700px){.glassArc{left:-58vw;bottom:4vh}.glassFold{right:-54vw}.pastQuestion{padding:17px 15px}.pastProvider{gap:10px}.pastQuestion>strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.glassArc,.glassFold{animation:none!important}}
+.repositoryLink{order:4;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:8px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.repositoryLink:active{transform:scale(.98)}
+@media(hover:hover) and (pointer:fine){.repositoryLink:hover{color:var(--blue);background:#2455f508}}
