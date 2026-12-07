@@ -21,3 +21,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 For UI design and visual refinement, read `skills/emil-design-eng/SKILL.md` and the preferences in `DESIGN.md`. The source and MIT license are recorded alongside the skill. Follow upstream references through the URLs in `SOURCE.md` when a related skill is needed.
 
 Keep confirmed preferences separate from proposals. A design review or a proposed direction does not mean the UI change has shipped.
+
+## Project and review entry points
+
+- Read `README.md` for setup, architecture, and commands; `public/agent-guide.md` for the evaluator walkthrough.
+- The live application is https://composoauth.vercel.app; `public/llms.txt` indexes public review material.
+- Keep public review files factual and aligned with the implementation. Distinguish saved examples, synthetic test results, and observed live research.
+- Use the saved Demo for credential-free review. Live discovery, preparation, research, and chat can consume credits; do not invoke them just to crawl the site.
+- Never publish environment files, credentials, private conversation state, or database contents in discovery files or logs.
+- Follow `docs/release.md` for production releases and preserve existing branch protections.
