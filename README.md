@@ -2,6 +2,8 @@
 
 An OAuth setup research assistant for the Composio APM take-home. Describe an app and what your agent should do, confirm the setup, and get a shareable guide covering launch gates, effort, approval waits, and next steps.
 
+**Review the submission:** [Live application](https://composoauth.vercel.app) · [Reviewer guide](public/agent-guide.md) · [Agent index](https://composoauth.vercel.app/llms.txt). Select **Demo** for the saved experience without credentials or model calls. Repository agents should start with [AGENTS.md](AGENTS.md); [Agent.md](Agent.md) provides a short entry point.
+
 The homepage is a light-blue conversation workspace with one floating composer. Submitted messages and confirmed answers stay visible. Guides show a concise launch summary and a numbered path with expandable instructions, relevant requirements, and evidence. **Share guide** and **Copy for my agent** remain separate actions. A public **Demo** walks through saved GitHub, Slack, and Gmail scenarios without API calls or credentials.
 
 **Verification:** 74 unit/integration tests, TypeScript checks, and the webpack production build pass. The author reported completing the new conversation migration and database check. Browser tests are implemented but this session cannot launch Chrome or bind a local server, and its independent Neon check is still blocked by DNS. No new live model answer or provider setup is claimed. Details are in [the validation log](docs/validation.md).
