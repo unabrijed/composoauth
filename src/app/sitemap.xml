@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://composoauth.vercel.app/</loc></url>
+  <url><loc>https://composoauth.vercel.app/guides</loc></url>
+  <url><loc>https://composoauth.vercel.app/guides/github</loc></url>
+  <url><loc>https://composoauth.vercel.app/guides/slack</loc></url>
+  <url><loc>https://composoauth.vercel.app/guides/gmail</loc></url>
+  <url><loc>https://composoauth.vercel.app/method</loc></url>
+  <url><loc>https://composoauth.vercel.app/validation</loc></url>
+  <url><loc>https://composoauth.vercel.app/agent-guide.md</loc></url>
+</urlset>
