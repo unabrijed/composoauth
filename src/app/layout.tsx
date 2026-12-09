@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { PageChrome } from "@/components/page-chrome";
 import "./globals.css";
 
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
   description: "Understand OAuth setup, approval requirements, launch blockers and your next step. Research-backed guides for developers and agent builders.",
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={geist.variable} data-scroll-behavior="smooth"><body><a className="skip-link" href="#main">Skip to content</a><PageChrome>{children}</PageChrome></body></html>;
+  return <html lang="en" className={geist.variable} data-scroll-behavior="smooth"><body><a className="skip-link" href="#main">Skip to content</a><PageChrome>{children}</PageChrome><Analytics /></body></html>;
 }
